@@ -7,10 +7,9 @@ import '../types/api_models.dart';
 /// structured error handling.
 class ApiClient {
   ApiClient({
-    required SecureStorageService secureStorage,
+    required this.secureStorage,
     Dio? dio,
-  })  : _secureStorage = secureStorage,
-        _dio = dio ??
+  }) : _dio = dio ??
             Dio(
               BaseOptions(
                 connectTimeout: const Duration(seconds: 20),
@@ -20,15 +19,15 @@ class ApiClient {
               ),
             );
 
-  final SecureStorageService _secureStorage;
+  final SecureStorageService secureStorage;
   final Dio _dio;
 
   Dio get rawDio => _dio;
 
   Future<Map<String, String>> _buildAuthHeaders() async {
     final headers = <String, String>{};
-    final serverToken = await _secureStorage.getServerAccessToken();
-    final authToken = await _secureStorage.getAuthToken();
+    final serverToken = await secureStorage.getServerAccessToken();
+    final authToken = await secureStorage.getAuthToken();
     final token = (serverToken != null && serverToken.isNotEmpty)
         ? serverToken
         : authToken;

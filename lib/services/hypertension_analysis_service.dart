@@ -8,10 +8,9 @@ import 'module_analysis_helper.dart';
 
 /// Independent service for Hypertension-Related Retinal Indicators.
 class HypertensionAnalysisService {
-  HypertensionAnalysisService({required ModuleAnalysisHelper helper})
-      : _helper = helper;
+  HypertensionAnalysisService({required this.helper});
 
-  final ModuleAnalysisHelper _helper;
+  final ModuleAnalysisHelper helper;
 
   Future<AnalysisResult> analyze({
     required RetinalImagePayload payload,
@@ -20,7 +19,7 @@ class HypertensionAnalysisService {
     void Function(int sent, int total)? onUploadProgress,
     CancelToken? cancelToken,
   }) {
-    return _helper.execute(
+    return helper.execute(
       module: AiModule.hypertension,
       endpointPath: EnvConfig.hypertensionEndpointPath,
       payload: payload,

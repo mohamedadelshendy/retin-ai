@@ -12,13 +12,12 @@ import 'secure_storage_service.dart';
 /// backend API and persisting session tokens via [SecureStorageService].
 class AuthService {
   AuthService({
-    required ApiClient apiClient,
-    required SecureStorageService secureStorage,
-  })  : _apiClient = apiClient,
-        _secureStorage = secureStorage;
+    required this.apiClient,
+    required this.secureStorage,
+  });
 
-  final ApiClient _apiClient;
-  final SecureStorageService _secureStorage;
+  final ApiClient apiClient;
+  final SecureStorageService secureStorage;
 
   static const _cachedUserKey = 'retinai_cached_user_json';
 
@@ -28,7 +27,7 @@ class AuthService {
   Future<ApiResponse<AuthSession>> restoreSession({
     required String backendBaseUrl,
   }) async {
-    final token = await _secureStorage.getAuthToken();
+    final token = await secureStorage.getAuthToken();
     if (token == null || token.isEmpty) {
       return ApiResponse.fail('No active session.');
     }
@@ -55,7 +54,7 @@ class AuthService {
     }
 
     try {
-      final response = await _apiClient.get('$base/auth/me');
+      final response = await apiClient.get('$base/auth/me');
       final data = response.data;
       if (data is Map<String, dynamic>) {
         final userMap = data['user'] is Map<String, dynamic>
@@ -68,7 +67,7 @@ class AuthService {
       return ApiResponse.fail('Invalid session response from server.');
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
-        await _secureStorage.clearSessionSecrets();
+        await secureStorage.clearSessionSecrets();
         await prefs.remove(_cachedUserKey);
         return ApiResponse.fail('Session expired. Please sign in again.');
       }
@@ -96,7 +95,7 @@ class AuthService {
     }
 
     try {
-      final response = await _apiClient.postJson(
+      final response = await apiClient.postJson(
         '$base/auth/login',
         body: {'email': email.trim(), 'password': password},
       );
@@ -125,7 +124,7 @@ class AuthService {
     }
 
     try {
-      final response = await _apiClient.postJson(
+      final response = await apiClient.postJson(
         '$base/auth/register',
         body: {
           'fullName': fullName.trim(),
@@ -157,7 +156,7 @@ class AuthService {
     }
 
     try {
-      final response = await _apiClient.postJson(
+      final response = await apiClient.postJson(
         '$base/auth/forgot-password',
         body: {'email': email.trim()},
       );
@@ -186,7 +185,7 @@ class AuthService {
     }
 
     try {
-      final response = await _apiClient.postJson(
+      final response = await apiClient.postJson(
         '$base/auth/change-password',
         body: {
           'currentPassword': currentPassword,
@@ -210,10 +209,10 @@ class AuthService {
     final base = _normalizeBase(backendBaseUrl);
     if (base.isNotEmpty) {
       try {
-        await _apiClient.postJson('$base/auth/logout');
+        await apiClient.postJson('$base/auth/logout');
       } catch (_) {}
     }
-    await _secureStorage.clearSessionSecrets();
+    await secureStorage.clearSessionSecrets();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_cachedUserKey);
   }
@@ -236,9 +235,9 @@ class AuthService {
         ? data['user'] as Map<String, dynamic>
         : data;
     final user = UserProfile.fromJson(userMap);
-    await _secureStorage.setAuthToken(token);
+    await secureStorage.setAuthToken(token);
     if (data['refreshToken'] != null) {
-      await _secureStorage.setRefreshToken(data['refreshToken'].toString());
+      await secureStorage.setRefreshToken(data['refreshToken'].toString());
     }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_cachedUserKey, jsonEncode(user.toJson()));

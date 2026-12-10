@@ -10,10 +10,9 @@ import '../types/analysis_models.dart';
 /// Independent service for persisting, filtering, sorting, and deleting
 /// screening analysis records scoped to the current user.
 class AnalysisHistoryService {
-  AnalysisHistoryService({required ApiClient apiClient})
-      : _apiClient = apiClient;
+  AnalysisHistoryService({required this.apiClient});
 
-  final ApiClient _apiClient;
+  final ApiClient apiClient;
 
   static const _storagePrefix = 'retinai_history_';
 
@@ -26,7 +25,7 @@ class AnalysisHistoryService {
     final base = backendBaseUrl.trim().replaceAll(RegExp(r'/$'), '');
     if (base.isNotEmpty) {
       try {
-        final response = await _apiClient.get('$base/api/v1/analyses');
+        final response = await apiClient.get('$base/api/v1/analyses');
         final data = response.data;
         if (data is List) {
           final remote = data
@@ -71,7 +70,7 @@ class AnalysisHistoryService {
     final base = backendBaseUrl.trim().replaceAll(RegExp(r'/$'), '');
     if (base.isNotEmpty) {
       try {
-        await _apiClient.postJson('$base/api/v1/analyses', body: record.toJson());
+        await apiClient.postJson('$base/api/v1/analyses', body: record.toJson());
       } catch (_) {}
     }
   }
@@ -88,7 +87,7 @@ class AnalysisHistoryService {
     final base = backendBaseUrl.trim().replaceAll(RegExp(r'/$'), '');
     if (base.isNotEmpty) {
       try {
-        await _apiClient.delete('$base/api/v1/analyses/$recordId');
+        await apiClient.delete('$base/api/v1/analyses/$recordId');
       } catch (_) {}
     }
   }

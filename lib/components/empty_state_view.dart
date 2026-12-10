@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Friendly empty-state widget with optional primary action.
 class EmptyStateView extends StatelessWidget {

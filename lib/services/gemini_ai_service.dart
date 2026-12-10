@@ -16,13 +16,12 @@ import 'secure_storage_service.dart';
 /// predictions if the model is unavailable or returns an invalid payload.
 class GeminiAiService {
   GeminiAiService({
-    required ApiClient apiClient,
-    required SecureStorageService secureStorage,
-  })  : _apiClient = apiClient,
-        _secureStorage = secureStorage;
+    required this.apiClient,
+    required this.secureStorage,
+  });
 
-  final ApiClient _apiClient;
-  final SecureStorageService _secureStorage;
+  final ApiClient apiClient;
+  final SecureStorageService secureStorage;
 
   static const String _baseUrl =
       'https://generativelanguage.googleapis.com/v1beta/models';
@@ -30,7 +29,7 @@ class GeminiAiService {
   Future<BackendHealthStatus> verifyModelAvailability({
     required String modelId,
   }) async {
-    final apiKey = await _secureStorage.getGeminiApiKey();
+    final apiKey = await secureStorage.getGeminiApiKey();
     if (apiKey.isEmpty) {
       return const BackendHealthStatus(
         reachable: false,
@@ -48,7 +47,7 @@ class GeminiAiService {
 
     final sw = Stopwatch()..start();
     try {
-      final response = await _apiClient.rawDio.get(
+      final response = await apiClient.rawDio.get(
         '$_baseUrl/$cleanModel',
         queryParameters: {'key': apiKey},
       );
@@ -79,7 +78,7 @@ class GeminiAiService {
     required String userId,
     CancelToken? cancelToken,
   }) async {
-    final apiKey = await _secureStorage.getGeminiApiKey();
+    final apiKey = await secureStorage.getGeminiApiKey();
     final cleanModel = modelId.trim();
 
     if (apiKey.isEmpty || cleanModel.isEmpty) {
@@ -105,7 +104,7 @@ class GeminiAiService {
       final ext = payload.activePath.split('.').last.toLowerCase();
       final mimeType = ext == 'png' ? 'image/png' : 'image/jpeg';
 
-      final response = await _apiClient.rawDio.post(
+      final response = await apiClient.rawDio.post(
         '$_baseUrl/$cleanModel:generateContent',
         queryParameters: {'key': apiKey},
         cancelToken: cancelToken,

@@ -6,9 +6,9 @@ import '../types/user_model.dart';
 
 /// Independent service for fetching and updating user profile information.
 class UserProfileService {
-  UserProfileService({required ApiClient apiClient}) : _apiClient = apiClient;
+  UserProfileService({required this.apiClient});
 
-  final ApiClient _apiClient;
+  final ApiClient apiClient;
 
   String _normalizeBase(String baseUrl) =>
       baseUrl.trim().replaceAll(RegExp(r'/$'), '');
@@ -22,7 +22,7 @@ class UserProfileService {
     }
 
     try {
-      final response = await _apiClient.get('$base/profile');
+      final response = await apiClient.get('$base/profile');
       final data = response.data;
       if (data is Map<String, dynamic>) {
         final userMap = data['user'] is Map<String, dynamic>
@@ -51,7 +51,7 @@ class UserProfileService {
     }
 
     try {
-      final response = await _apiClient.putJson(
+      final response = await apiClient.putJson(
         '$base/profile',
         body: {
           'fullName': updated.fullName,

@@ -9,13 +9,12 @@ import 'gemini_ai_service.dart';
 /// Shared execution pipeline for the three independent AI screening modules.
 class ModuleAnalysisHelper {
   ModuleAnalysisHelper({
-    required ApiClient apiClient,
-    required GeminiAiService geminiAiService,
-  })  : _apiClient = apiClient,
-        _geminiAiService = geminiAiService;
+    required this.apiClient,
+    required this.geminiAiService,
+  });
 
-  final ApiClient _apiClient;
-  final GeminiAiService _geminiAiService;
+  final ApiClient apiClient;
+  final GeminiAiService geminiAiService;
 
   Future<AnalysisResult> execute({
     required AiModule module,
@@ -63,7 +62,7 @@ class ModuleAnalysisHelper {
     }
 
     if (preferences.useGeminiFallback) {
-      return _geminiAiService.analyzeRetinalImage(
+      return geminiAiService.analyzeRetinalImage(
         module: module,
         payload: payload,
         modelId: preferences.geminiModel,
@@ -100,7 +99,7 @@ class ModuleAnalysisHelper {
     final id = now.millisecondsSinceEpoch.toString();
 
     try {
-      final response = await _apiClient.postMultipartImage(
+      final response = await apiClient.postMultipartImage(
         url,
         filePath: payload.activePath,
         fileName: payload.fileName,

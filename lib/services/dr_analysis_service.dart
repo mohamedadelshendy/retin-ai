@@ -8,9 +8,9 @@ import 'module_analysis_helper.dart';
 
 /// Independent service for Diabetic Retinopathy screening (ICDR grades 0–4).
 class DrAnalysisService {
-  DrAnalysisService({required ModuleAnalysisHelper helper}) : _helper = helper;
+  DrAnalysisService({required this.helper});
 
-  final ModuleAnalysisHelper _helper;
+  final ModuleAnalysisHelper helper;
 
   Future<AnalysisResult> analyze({
     required RetinalImagePayload payload,
@@ -19,7 +19,7 @@ class DrAnalysisService {
     void Function(int sent, int total)? onUploadProgress,
     CancelToken? cancelToken,
   }) {
-    return _helper.execute(
+    return helper.execute(
       module: AiModule.diabeticRetinopathy,
       endpointPath: EnvConfig.drEndpointPath,
       payload: payload,

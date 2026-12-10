@@ -8,10 +8,9 @@ import 'module_analysis_helper.dart';
 
 /// Independent service for Anaemia-Related Retinal Indicators.
 class AnaemiaAnalysisService {
-  AnaemiaAnalysisService({required ModuleAnalysisHelper helper})
-      : _helper = helper;
+  AnaemiaAnalysisService({required this.helper});
 
-  final ModuleAnalysisHelper _helper;
+  final ModuleAnalysisHelper helper;
 
   Future<AnalysisResult> analyze({
     required RetinalImagePayload payload,
@@ -20,7 +19,7 @@ class AnaemiaAnalysisService {
     void Function(int sent, int total)? onUploadProgress,
     CancelToken? cancelToken,
   }) {
-    return _helper.execute(
+    return helper.execute(
       module: AiModule.anaemia,
       endpointPath: EnvConfig.anaemiaEndpointPath,
       payload: payload,
