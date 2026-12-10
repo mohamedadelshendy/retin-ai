@@ -3,9 +3,13 @@ name: RetinAI Android Build & CI
 on:
   push:
     branches: [main, master]
+    tags: ['v*']
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   analyze_test_and_build:
@@ -73,3 +77,27 @@ jobs:
           name: retinai-release-aab
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+
+      - name: Publish GitHub Release (APK & AAB)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          fi
+          cp build/app/outputs/flutter-apk/app-release.apk "retinai-${TAG}-release.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "retinai-${TAG}-release.aab"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" \
+              "retinai-${TAG}-release.apk" \
+              "retinai-${TAG}-release.aab" \
+              --clobber
+          else
+            gh release create "${TAG}" \
+              "retinai-${TAG}-release.apk" \
+              "retinai-${TAG}-release.aab" \
+              --title "RetinAI ${TAG}" \
+              --notes "RetinAI Android release (${TAG}) built directly on GitHub Actions. Download the APK to install on Android devices."
+          fi
