@@ -197,9 +197,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            session?.isAuthenticated == true
-                                ? 'Authenticated Session'
-                                : 'Local Screening Mode (not authenticated)',
+                            session?.isGuestLocalMode == true
+                                ? 'On-Device Screening Profile'
+                                : 'Authenticated Session',
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppTheme.cyanAccent,
@@ -238,9 +238,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     ),
                     const SizedBox(height: 14),
                     FilledButton(
-                      onPressed: _saving || session?.isAuthenticated != true
-                          ? null
-                          : _saveProfile,
+                      onPressed: _saving ? null : _saveProfile,
                       child: Text(
                         _saving ? 'Saving...' : 'Save Profile Changes',
                       ),

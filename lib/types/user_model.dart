@@ -74,7 +74,7 @@ class AppPreferences {
   const AppPreferences({
     this.hasCompletedOnboarding = false,
     this.demonstrationMode = false,
-    this.sendImagesToServer = false,
+    this.sendImagesToServer = true,
     this.saveAnalysisHistory = true,
     this.notificationsEnabled = true,
     this.languageCode = 'en',

@@ -31,10 +31,17 @@ class _RetinAiAppState extends State<RetinAiApp> {
     super.initState();
     _appState = widget.appState ?? AppState();
     _router = createAppRouter();
+    _router.routerDelegate.addListener(_onRouteChanged);
+  }
+
+  void _onRouteChanged() {
+    final path = _router.routeInformationProvider.value.uri.path;
+    _appState.recordVisitedRoute(path);
   }
 
   @override
   void dispose() {
+    _router.routerDelegate.removeListener(_onRouteChanged);
     if (widget.appState == null) {
       _appState.dispose();
     }

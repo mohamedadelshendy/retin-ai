@@ -31,8 +31,13 @@ class _SplashScreenState extends State<SplashScreen>
     )..forward();
     _fadeIn = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AppState>().initialize();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final appState = context.read<AppState>();
+      await appState.initialize();
+      if (!mounted) return;
+      if (appState.preferences.hasCompletedOnboarding) {
+        context.go(appState.lastRoute);
+      }
     });
   }
 
@@ -48,11 +53,7 @@ class _SplashScreenState extends State<SplashScreen>
       context.go(AppRoutes.onboarding);
       return;
     }
-    if (appState.session != null) {
-      context.go(AppRoutes.dashboard);
-    } else {
-      context.go(AppRoutes.login);
-    }
+    context.go(appState.lastRoute);
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:retin_ai/constants/app_constants.dart';
 import 'package:retin_ai/context/app_state.dart';
 import 'package:retin_ai/main.dart';
+import 'package:retin_ai/navigation/app_routes.dart';
 import 'package:retin_ai/services/analysis_history_service.dart';
 import 'package:retin_ai/api/api_client.dart';
 import 'package:retin_ai/services/secure_storage_service.dart';
@@ -126,6 +127,18 @@ void main() {
       );
       expect(filtered.length, 1);
       expect(filtered.first.id, '1');
+    });
+
+    test('has direct on-device preferences and persists last route',
+        () async {
+      expect(const AppPreferences().sendImagesToServer, isTrue);
+
+      final state = AppState();
+      await state.recordVisitedRoute(AppRoutes.splash);
+      expect(state.lastRoute, AppRoutes.dashboard);
+
+      await state.recordVisitedRoute(AppRoutes.history);
+      expect(state.lastRoute, AppRoutes.history);
     });
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/env_config.dart';
@@ -15,13 +17,16 @@ class PreferencesService {
   static const _kBackendBaseUrl = 'retinai_backend_base_url';
   static const _kGeminiModel = 'retinai_gemini_model';
   static const _kUseGeminiFallback = 'retinai_use_gemini_fallback';
+  static const _kLastRoute = 'retinai_last_route';
+  static const _kSelectedModule = 'retinai_selected_module';
+  static const _kLocalProfile = 'retinai_local_profile_json';
 
   Future<AppPreferences> load() async {
     final prefs = await SharedPreferences.getInstance();
     return AppPreferences(
       hasCompletedOnboarding: prefs.getBool(_kOnboarding) ?? false,
       demonstrationMode: prefs.getBool(_kDemoMode) ?? false,
-      sendImagesToServer: prefs.getBool(_kSendImages) ?? false,
+      sendImagesToServer: prefs.getBool(_kSendImages) ?? true,
       saveAnalysisHistory: prefs.getBool(_kSaveHistory) ?? true,
       notificationsEnabled: prefs.getBool(_kNotifications) ?? true,
       languageCode: prefs.getString(_kLanguage) ?? 'en',
@@ -47,5 +52,41 @@ class PreferencesService {
       prefs.setString(_kGeminiModel, value.geminiModel.trim()),
       prefs.setBool(_kUseGeminiFallback, value.useGeminiFallback),
     ]);
+  }
+
+  Future<String?> loadLastRoute() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_kLastRoute);
+  }
+
+  Future<void> saveLastRoute(String route) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kLastRoute, route);
+  }
+
+  Future<String?> loadSelectedModuleId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_kSelectedModule);
+  }
+
+  Future<void> saveSelectedModuleId(String moduleId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kSelectedModule, moduleId);
+  }
+
+  Future<UserProfile?> loadLocalProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kLocalProfile);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return UserProfile.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveLocalProfile(UserProfile profile) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kLocalProfile, jsonEncode(profile.toJson()));
   }
 }

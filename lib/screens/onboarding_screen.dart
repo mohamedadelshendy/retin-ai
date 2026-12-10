@@ -58,7 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final appState = context.read<AppState>();
     await appState.completeOnboarding();
     if (!mounted) return;
-    context.go(appState.session != null ? AppRoutes.dashboard : AppRoutes.login);
+    context.go(AppRoutes.dashboard);
   }
 
   @override
