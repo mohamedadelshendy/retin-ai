@@ -140,5 +140,49 @@ void main() {
       await state.recordVisitedRoute(AppRoutes.history);
       expect(state.lastRoute, AppRoutes.history);
     });
+
+    test('parses Gemini generateContent response without dynamic firstOrNull',
+        () {
+      final state = AppState();
+      const payload = RetinalImagePayload(
+        originalPath: '/tmp/fundus.png',
+        fileName: 'fundus.png',
+        origin: ImageSourceOrigin.camera,
+        originalQuality: ImageQualityReport(
+          passed: true,
+          scorePercent: 92,
+          widthPx: 512,
+          heightPx: 512,
+          fileSizeBytes: 2048,
+          summary: 'OK',
+        ),
+      );
+
+      final rawResponse = <String, dynamic>{
+        'candidates': <dynamic>[
+          <String, dynamic>{
+            'content': <String, dynamic>{
+              'parts': <dynamic>[
+                <String, dynamic>{
+                  'text':
+                      '{"modelAvailable":false,"explanation":"Not a retinal fundus image."}',
+                },
+              ],
+            },
+          },
+        ],
+      };
+
+      final result = state.geminiService.parseGeminiResponse(
+        rawResponse,
+        module: AiModule.diabeticRetinopathy,
+        payload: payload,
+        modelId: 'gemini-3.5-flash-lite',
+        userId: 'local_screening_user',
+      );
+
+      expect(result.status, AnalysisStatus.modelUnavailable);
+      expect(result.explanation, contains('Not a retinal fundus image'));
+    });
   });
 }

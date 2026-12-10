@@ -221,6 +221,22 @@ Otherwise return ONLY valid JSON with these exact keys:
     }
   }
 
+  /// Parses a raw Gemini `generateContent` JSON payload into [AnalysisResult].
+  AnalysisResult parseGeminiResponse(
+    dynamic data, {
+    required AiModule module,
+    required RetinalImagePayload payload,
+    required String modelId,
+    required String userId,
+  }) =>
+      _parseGeminiResponse(
+        data,
+        module: module,
+        payload: payload,
+        modelId: modelId,
+        userId: userId,
+      );
+
   AnalysisResult _parseGeminiResponse(
     dynamic data, {
     required AiModule module,
@@ -246,10 +262,23 @@ Otherwise return ONLY valid JSON with these exact keys:
       );
     }
 
-    final candidates = data['candidates'] as List<dynamic>?;
-    final text = candidates?.firstOrNull?['content']?['parts']?.firstOrNull
-        ?['text']
-        ?.toString();
+    String? text;
+    final candidates = data['candidates'];
+    if (candidates is List && candidates.isNotEmpty) {
+      final firstCandidate = candidates.first;
+      if (firstCandidate is Map) {
+        final content = firstCandidate['content'];
+        if (content is Map) {
+          final parts = content['parts'];
+          if (parts is List && parts.isNotEmpty) {
+            final firstPart = parts.first;
+            if (firstPart is Map) {
+              text = firstPart['text']?.toString();
+            }
+          }
+        }
+      }
+    }
 
     if (text == null || text.trim().isEmpty) {
       return AnalysisResult(
